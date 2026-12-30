@@ -29,6 +29,19 @@ export const api = {
   topRegistrars: async () =>
     (await getJson<{ chart: StackedBarChart | null }>('/api/charts/top-registrars')).chart,
 
+  runPipeline: async (urlClass: UrlClass): Promise<{ job_id: string }> => {
+    const res = await fetch('/api/runs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url_class: urlClass }),
+    });
+    if (!res.ok) {
+      const detail = await res.json().catch(() => ({}));
+      throw new Error(detail.detail || `Run failed (${res.status})`);
+    }
+    return res.json();
+  },
+
   upload: async (urlClass: UrlClass, file: File): Promise<{ job_id: string }> => {
     const form = new FormData();
     form.append('url_class', urlClass);

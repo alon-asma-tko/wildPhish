@@ -55,9 +55,9 @@ Each class needs a `urls.txt` (one URL per line). Two sources, in priority order
 
 1. **Upload** — `POST /api/uploads` (multipart): `url_class` = `benign|malware|phish`,
    `file` = `.txt`. Saved to `data/uploads/<class>/urls.txt` and **overrides** the seed.
-2. **Seed** — `seed/<class>/urls.txt` is committed to the repo (10k URLs per class
-   from the original study), so a fresh clone already has data. The directory name
-   is the class label.
+2. **Seed** — `seed/<class>/urls.txt` is committed to the repo (10 URLs per class,
+   sized so a fresh clone's first pipeline run finishes in minutes). The directory
+   name is the class label. Swap in larger exports any time via upload.
 
 A background job runs the pipeline (`GET /api/jobs/{id}` for progress). One job
 at a time. DNS/WHOIS/geo lookups are cached in `data/app.db`, so repeat domains
@@ -80,6 +80,7 @@ final CSV. All code lives in `backend/app/pipeline/`; source-fetch stubs in
 
 ```
 POST /api/uploads                 upload urls.txt -> starts job
+POST /api/runs                    run pipeline on existing source (upload or seed)
 GET  /api/jobs  /api/jobs/{id}    job list / status
 GET  /api/charts/lexical-radar    GET /api/charts/host-radar
 GET  /api/charts/geo-map          GET /api/charts/top-organizations

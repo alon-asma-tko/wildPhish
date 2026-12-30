@@ -3,10 +3,11 @@
 .env.*
 !.env.example
 
-# Runtime data
-data/
-*.db
-*.sqlite3
+# Runtime data — processed CSVs ARE committed so charts render on fresh clones;
+# uploads and the sqlite db stay local
+data/uploads/
+data/*.db
+data/*.sqlite3
 
 # Python
 __pycache__/

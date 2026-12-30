@@ -46,9 +46,16 @@ as the work it describes.
 | 2026-12-30 | No auth in v1 | Local/personal use for now; must add bearer token or host-level auth before public deploy (README TODO) |
 | 2026-12-30 | Initial 30k-URL corpus to be seeded locally | WHOIS/DNS at polite rates takes hours; free-tier hosts sleep/timeout. Webapp targets *new* exports going forward |
 | 2026-12-30 | Seed datasets committed in `seed/<class>/urls.txt`; uploads override | User wants URL lists always present on fresh clones (e.g. new Windows PC). Class = directory name; `settings.source_urls_path()` prefers `data/uploads/` then falls back to `seed/` |
+| 2026-12-30 | Seed files trimmed to 10 URLs/class | Full 10k corpus makes first run take hours (WHOIS ~1s/domain); 10-row seeds let any clone smoke-test the whole pipeline in minutes. Full lists remain in the retired `bad-links` repo if needed |
+| 2026-12-30 | `data/processed/` CSVs committed; `uploads/`+`app.db` stay ignored | Charts render immediately on fresh clones. Trade-off: processed CSVs show as modified after every pipeline run — commit them deliberately, not accidentally |
 
 ## Progress log
 
+- **2026-12-30** — Seed trimmed to 10 URLs/class; 10-URL smoke test verified end-to-end: all 3 classes processed, lexical/host-radar/registrars charts populated (geo+orgs await `IPINFO_TOKEN`)
+- **2026-12-30** — "Process existing data" trigger:
+  - Charts were empty on fresh clones because seed files are inputs only — nothing ran the pipeline without a file upload
+  - Added `POST /api/runs {url_class}` (no file needed; uses `source_urls_path()` = upload→seed fallback) + "Process existing data" button in the UI
+  - Summary API now reports `source` (upload/seed) + `url_count` per class
 - **2026-12-30** — Seed data + override logic:
   - Copied 10k `urls.txt` per class from old repo into `seed/{benign,malware,phish}/`
   - `Settings.source_urls_path()`: upload wins, seed fallback; runner + `/api/summary` updated

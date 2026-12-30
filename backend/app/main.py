@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import charts, jobs, meta, uploads
+from .api import charts, jobs, meta, runs, uploads
 from .config import BASE_DIR, get_settings
 from .state import get_db, get_runner  # noqa: F401  (initialize on startup)
 
@@ -23,6 +23,7 @@ app.add_middleware(
 
 app.include_router(meta.router)
 app.include_router(uploads.router)
+app.include_router(runs.router)
 app.include_router(jobs.router)
 app.include_router(charts.router)
 

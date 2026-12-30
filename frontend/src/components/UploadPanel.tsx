@@ -57,6 +57,20 @@ export function UploadPanel({ onJobDone }: { onJobDone: () => void }) {
     }
   };
 
+  const runExisting = async () => {
+    setUploading(true);
+    setError(null);
+    try {
+      const { job_id } = await api.runPipeline(urlClass);
+      setJob({ id: job_id } as Job);
+      startPolling(job_id);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Run failed');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const running = job && !['done', 'failed', 'cancelled'].includes(job.status);
   const pct =
     job && job.progress_total > 0
@@ -79,6 +93,14 @@ export function UploadPanel({ onJobDone }: { onJobDone: () => void }) {
         />
         <button onClick={submit} disabled={!file || uploading || !!running}>
           {uploading ? 'Uploading…' : 'Upload & Process'}
+        </button>
+        <button
+          className="secondary"
+          onClick={runExisting}
+          disabled={uploading || !!running}
+          title="Run the pipeline on the existing urls.txt for this class (upload or seed data)"
+        >
+          Process existing data
         </button>
       </div>
       <p className="hint">
