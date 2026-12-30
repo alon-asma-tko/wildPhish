@@ -51,6 +51,7 @@ as the work it describes.
 
 ## Progress log
 
+- **2026-12-30** — Fixed frontend blank-screen crash: registered Chart.js `LogarithmicScale` for the stacked-bar charts; verified production build renders all panels in headless Chromium
 - **2026-12-30** — Seed trimmed to 10 URLs/class; 10-URL smoke test verified end-to-end: all 3 classes processed, lexical/host-radar/registrars charts populated (geo+orgs await `IPINFO_TOKEN`)
 - **2026-12-30** — "Process existing data" trigger:
   - Charts were empty on fresh clones because seed files are inputs only — nothing ran the pipeline without a file upload

@@ -2,6 +2,7 @@ import {
   Chart as ChartJS,
   CategoryScale,
   LinearScale,
+  LogarithmicScale,
   BarElement,
   Tooltip,
   Legend,
@@ -9,7 +10,7 @@ import {
 import { Bar } from 'react-chartjs-2';
 import type { StackedBarChart as StackedBarData } from '../types';
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
+ChartJS.register(CategoryScale, LinearScale, LogarithmicScale, BarElement, Tooltip, Legend);
 
 export function StackedBarChart({ chart }: { chart: StackedBarData | null }) {
   if (!chart) {
