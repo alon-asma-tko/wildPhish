@@ -19,11 +19,14 @@ def summary(settings: Settings = Depends(get_settings)):
     runner = get_runner()
     counts = {}
     for c in settings.url_classes:
-        urls_file = settings.class_dir(c, "uploads") / "urls.txt"
+        upload = settings.class_dir(c, "uploads") / "urls.txt"
+        seed = settings.class_dir(c, "seed") / "urls.txt"
         final_csv = settings.class_dir(c, "processed") / "domain_with_expiration_calculated.csv"
+        source = "upload" if upload.exists() else ("seed" if seed.exists() else None)
+        src = upload if upload.exists() else seed
         counts[c] = {
-            "uploaded": urls_file.exists(),
-            "upload_size_bytes": urls_file.stat().st_size if urls_file.exists() else 0,
+            "source": source,
+            "url_count": sum(1 for _ in open(src, "rb")) if src and src.exists() else 0,
             "processed": final_csv.exists(),
         }
     active = runner.db.active_job()

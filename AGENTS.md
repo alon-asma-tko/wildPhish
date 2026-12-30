@@ -45,8 +45,15 @@ as the work it describes.
 | 2026-12-30 | Secrets via `.env` + pydantic-settings only | Replaces hardcoded `API_TOKEN` in old `get_GEO.py`; `.env` gitignored, `.env.example` committed |
 | 2026-12-30 | No auth in v1 | Local/personal use for now; must add bearer token or host-level auth before public deploy (README TODO) |
 | 2026-12-30 | Initial 30k-URL corpus to be seeded locally | WHOIS/DNS at polite rates takes hours; free-tier hosts sleep/timeout. Webapp targets *new* exports going forward |
+| 2026-12-30 | Seed datasets committed in `seed/<class>/urls.txt`; uploads override | User wants URL lists always present on fresh clones (e.g. new Windows PC). Class = directory name; `settings.source_urls_path()` prefers `data/uploads/` then falls back to `seed/` |
 
 ## Progress log
+
+- **2026-12-30** — Seed data + override logic:
+  - Copied 10k `urls.txt` per class from old repo into `seed/{benign,malware,phish}/`
+  - `Settings.source_urls_path()`: upload wins, seed fallback; runner + `/api/summary` updated
+  - Frontend summary chips show `seed data` vs `uploaded` vs `processed`
+- **2026-12-30** — Repo pushed to GitHub (SSH auth as alon-asma-tko)
 
 - **2026-12-30** — Initial build complete and verified:
   - Repo scaffolded: `backend/` (FastAPI), `frontend/` (React+TS), `docs/`, Docker files
@@ -59,8 +66,8 @@ as the work it describes.
 
 ## Next steps
 
-1. User: set git `user.name`/`user.email`, make initial commit, push to GitHub
+1. ~~User: set git identity, commit, push~~ — done (SSH as alon-asma-tko)
 2. User: add `IPINFO_TOKEN` to `.env`; verify geo map + top-organizations chart
-3. Seed initial corpus locally via UI uploads (or batch script) — expect long first run
+3. Process the seeded 30k-URL corpus locally — expect a long first run (WHOIS ~1s/domain)
 4. Implement the three source fetchers (`ingestion/sources/`), then APScheduler for scheduled runs
 5. Add auth, then deploy via Docker to free hosting

@@ -56,7 +56,15 @@ export default function App() {
           {(['benign', 'malware', 'phish'] as const).map((c) => (
             <div key={c} className={`class-chip ${c}`}>
               <strong>{c}</strong>
-              <span>{summary.classes[c]?.processed ? 'processed' : summary.classes[c]?.uploaded ? 'uploaded' : 'no data'}</span>
+              <span>
+                {summary.classes[c]?.processed
+                  ? 'processed'
+                  : summary.classes[c]?.source === 'upload'
+                    ? 'uploaded'
+                    : summary.classes[c]?.source === 'seed'
+                      ? 'seed data'
+                      : 'no data'}
+              </span>
             </div>
           ))}
           <div className="cache-info">

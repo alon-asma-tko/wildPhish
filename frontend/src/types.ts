@@ -50,7 +50,7 @@ export interface GeoMapChart {
 }
 
 export interface Summary {
-  classes: Record<UrlClass, { uploaded: boolean; upload_size_bytes: number; processed: boolean }>;
+  classes: Record<UrlClass, { source: 'upload' | 'seed' | null; url_count: number; processed: boolean }>;
   active_job: Job | null;
   cache: Record<string, number>;
   runner_busy: boolean;

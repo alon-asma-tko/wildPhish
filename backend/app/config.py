@@ -41,6 +41,10 @@ class Settings(BaseSettings):
         return self.data_dir / "processed"
 
     @property
+    def seed_dir(self) -> Path:
+        return BASE_DIR / "seed"
+
+    @property
     def db_path(self) -> Path:
         return self.data_dir / "app.db"
 
@@ -49,8 +53,18 @@ class Settings(BaseSettings):
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
     def class_dir(self, url_class: str, kind: str) -> Path:
-        """kind: 'uploads' or 'processed'. Caller must validate url_class first."""
+        """kind: 'uploads', 'processed', or 'seed'. Caller must validate url_class first."""
+        if kind == "seed":
+            return self.seed_dir / url_class
         return (self.uploads_dir if kind == "uploads" else self.processed_dir) / url_class
+
+    def source_urls_path(self, url_class: str) -> Path | None:
+        """Uploaded urls.txt wins; falls back to the bundled seed file."""
+        upload = self.class_dir(url_class, "uploads") / "urls.txt"
+        if upload.exists():
+            return upload
+        seed = self.class_dir(url_class, "seed") / "urls.txt"
+        return seed if seed.exists() else None
 
 
 @lru_cache

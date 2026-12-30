@@ -28,13 +28,19 @@ def _report(db: db_module.Database, job_id: str):
 def run_class(url_class: str, job_id: str, database: db_module.Database,
               settings: Settings) -> None:
     report = _report(database, job_id)
-    upload_path = settings.class_dir(url_class, "uploads") / "urls.txt"
+    source_path = settings.source_urls_path(url_class)
+    if source_path is None:
+        database.update_job(
+            job_id, status="failed",
+            error=f"No urls.txt found for '{url_class}' (no upload or seed file)",
+        )
+        return
     work_dir = settings.class_dir(url_class, "processed")
 
     try:
         # -- Stage 1: extract domains/IPs -------------------------------------
         report("extract", 0, 0, "Extracting domains and IPs from URLs")
-        extracted_csv = urls.run(upload_path, work_dir,
+        extracted_csv = urls.run(source_path, work_dir,
                                  progress=lambda n: report("extract", n, 0))
 
         # -- Stage 2: lexical features (pure pandas, fast) ---------------------

@@ -49,12 +49,19 @@ cd ../frontend && npm install && npm run dev   # http://localhost:5173
 cp .env.example .env && docker compose up --build   # http://localhost:8000
 ```
 
-## Uploading data
+## Data & uploading
 
-`POST /api/uploads` (multipart): `url_class` = `benign|malware|phish`,
-`file` = `.txt` with one URL per line. A background job runs the pipeline
-(`GET /api/jobs/{id}` for progress). One job at a time. DNS/WHOIS/geo
-lookups are cached in `data/app.db`, so repeat domains are cheap.
+Each class needs a `urls.txt` (one URL per line). Two sources, in priority order:
+
+1. **Upload** — `POST /api/uploads` (multipart): `url_class` = `benign|malware|phish`,
+   `file` = `.txt`. Saved to `data/uploads/<class>/urls.txt` and **overrides** the seed.
+2. **Seed** — `seed/<class>/urls.txt` is committed to the repo (10k URLs per class
+   from the original study), so a fresh clone already has data. The directory name
+   is the class label.
+
+A background job runs the pipeline (`GET /api/jobs/{id}` for progress). One job
+at a time. DNS/WHOIS/geo lookups are cached in `data/app.db`, so repeat domains
+are cheap.
 
 ## Pipeline stages (per class)
 
@@ -91,7 +98,7 @@ Docs at `/docs` when the server is running.
 - [x] Source fetcher stubs (PhishTank, Abuse.ch, Common Crawl)
 - [x] Dockerfile + docker-compose
 - [ ] Set `IPINFO_TOKEN` in `.env` and verify geo map + AS-org chart populate
-- [ ] Seed the initial ~30k-URL corpus locally (first full enrichment is too heavy for free-tier hosts)
+- [ ] Process the seeded 30k-URL corpus locally (first full enrichment is too heavy for free-tier hosts)
 - [ ] Implement PhishTank fetcher (verified-phish CSV export)
 - [ ] Implement Abuse.ch URLhaus fetcher
 - [ ] Implement Common Crawl benign-URL fetcher
