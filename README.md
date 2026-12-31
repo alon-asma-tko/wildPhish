@@ -44,6 +44,7 @@ cp .env.example .env    # set IPINFO_TOKEN etc.
                                 #   serves the built UI from frontend/dist + API docs at /docs
 ./wildPhish start frontend     # UI dev server only → http://localhost:5173 (HMR, proxies /api)
 ./wildPhish status|stop|restart [backend|frontend|all]
+./wildPhish test                 # backend pytest suite (10 tests)
 
 # Foreground dev mode (auto-reload backend):
 ./scripts/dev.sh

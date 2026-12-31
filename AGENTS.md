@@ -13,7 +13,7 @@ as the work it describes.
 - Run API: `cd backend && .venv/bin/uvicorn app.main:app --port 8000`
 - Frontend dev: `cd frontend && npm run dev` (proxies `/api` → :8000)
 - Frontend build: `cd frontend && npm run build`
-- Backend tests: `cd backend && .venv/bin/python -m pytest tests/ -q`
+- Backend tests: `./wildPhish test` (or `cd backend && .venv/bin/python -m pytest tests/ -q`) — 10 tests
 - All-in-one: `cp .env.example .env && docker compose up --build`
 
 ## Conventions

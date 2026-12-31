@@ -5,6 +5,7 @@
 #   wildPhish stop  [backend|frontend|all]
 #   wildPhish restart [backend|frontend|all]
 #   wildPhish status
+#   wildPhish test                 # backend pytest suite
 #
 # Logs: data/logs/<name>.log   PIDs: .pids/<name>.pid
 set -euo pipefail
@@ -127,6 +128,10 @@ case "$cmd" in
     done
     backend_up   && echo "api health: ok"      || echo "api health: unreachable"
     frontend_up  && echo "ui reachable: ok"   || echo "ui reachable: unreachable"
+    ;;
+  test)
+    ensure_backend_deps
+    (cd "$ROOT/backend" && .venv/bin/python -m pytest tests/ -q)
     ;;
   -h|--help|help) usage 0 ;;
   *) usage 1 ;;
