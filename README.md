@@ -37,15 +37,19 @@ AS organizations and registrars.
 ## Quick start
 
 ```bash
-# Backend
-cd backend
-python3 -m venv .venv && source .venv/bin/activate   # or: virtualenv .venv
-pip install -r requirements.txt
-cp ../.env.example ../.env    # set IPINFO_TOKEN etc.
-uvicorn app.main:app --port 8000
+cp .env.example .env    # set IPINFO_TOKEN etc.
 
-# Frontend dev server (optional — proxies /api to :8000)
-cd ../frontend && npm install && npm run dev   # http://localhost:5173
+./wildPhish start              # backend :8000 + frontend :5173 in background
+./wildPhish start backend      # backend only → http://localhost:8000
+                                #   serves the built UI from frontend/dist + API docs at /docs
+./wildPhish start frontend     # UI dev server only → http://localhost:5173 (HMR, proxies /api)
+./wildPhish status|stop|restart [backend|frontend|all]
+
+# Foreground dev mode (auto-reload backend):
+./scripts/dev.sh
+# Or individually:
+./scripts/start-backend.sh     # uvicorn --reload :8000
+./scripts/start-frontend.sh    # vite :5173
 
 # Or all-in-one
 cp .env.example .env && docker compose up --build   # http://localhost:8000

@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+# wildPhish launcher — manage the backend and frontend in the background.
+#
+#   wildPhish start [backend|frontend|all]   # default: all
+#   wildPhish stop  [backend|frontend|all]
+#   wildPhish restart [backend|frontend|all]
+#   wildPhish status
+#
+# Logs: data/logs/<name>.log   PIDs: .pids/<name>.pid
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+PIDDIR="$ROOT/.pids"
+LOGDIR="$ROOT/data/logs"
+mkdir -p "$PIDDIR" "$LOGDIR"
+
+BACKEND_PORT=8000
+FRONTEND_PORT=5173
+
+usage() { sed -n '2,9p' "$0"; exit "${1:-0}"; }
+
+die() { echo "wildPhish: $*" >&2; exit 1; }
+
+pid_of() { cat "$PIDDIR/$1.pid" 2>/dev/null || true; }
+
+is_running() {
+  local pid; pid="$(pid_of "$1")"
+  [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null
+}
+
+backend_up() { curl -sf --max-time 2 "http://localhost:$BACKEND_PORT/api/health" >/dev/null 2>&1; }
+frontend_up() { curl -sf --max-time 2 -o /dev/null "http://localhost:$FRONTEND_PORT" 2>/dev/null; }
+
+ensure_backend_deps() {
+  if [ ! -d "$ROOT/backend/.venv" ]; then
+    echo "wildPhish: creating backend venv + installing deps..."
+    python3 -m venv "$ROOT/backend/.venv"
+    "$ROOT/backend/.venv/bin/pip" install -q -r "$ROOT/backend/requirements.txt"
+  fi
+}
+
+ensure_frontend_deps() {
+  if [ ! -d "$ROOT/frontend/node_modules" ]; then
+    echo "wildPhish: installing frontend deps..."
+    (cd "$ROOT/frontend" && npm install)
+  fi
+}
+
+start_one() {
+  local name=$1
+  if is_running "$name"; then
+    echo "wildPhish: $name already running (pid $(pid_of "$name"))"
+    return 0
+  fi
+  case "$name" in
+    backend)
+      ensure_backend_deps
+      (
+        cd "$ROOT/backend"
+        exec .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port "$BACKEND_PORT"
+      ) >"$LOGDIR/backend.log" 2>&1 &
+      ;;
+    frontend)
+      ensure_frontend_deps
+      (
+        cd "$ROOT/frontend"
+        exec ./node_modules/.bin/vite --port "$FRONTEND_PORT" --strictPort
+      ) >"$LOGDIR/frontend.log" 2>&1 &
+      ;;
+  esac
+  echo $! >"$PIDDIR/$name.pid"
+  echo "wildPhish: $name started (pid $!) — log: data/logs/$name.log"
+}
+
+stop_one() {
+  local name=$1 pid
+  pid="$(pid_of "$name")"
+  if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+    kill "$pid" 2>/dev/null || true
+    for _ in $(seq 1 20); do kill -0 "$pid" 2>/dev/null || break; sleep 0.25; done
+    kill -9 "$pid" 2>/dev/null || true
+    echo "wildPhish: $name stopped (pid $pid)"
+  else
+    echo "wildPhish: $name not running"
+  fi
+  rm -f "$PIDDIR/$name.pid"
+}
+
+targets() {
+  case "${1:-all}" in
+    backend|frontend) echo "$1" ;;
+    all|"")            printf 'backend\nfrontend\n' ;;
+    *) die "unknown target '$1' (want backend|frontend|all)" ;;
+  esac
+}
+
+cmd="${1:-status}"
+[ $# -gt 0 ] && shift
+arg="${1:-}"
+
+case "$cmd" in
+  start)
+    started=""
+    for t in $(targets "$arg"); do
+      start_one "$t"
+      started="$started $t"
+    done
+    echo
+    for t in $started; do
+      case "$t" in
+        backend)  echo "Backend:  http://localhost:$BACKEND_PORT  (API docs: /docs)" ;;
+        frontend) echo "Frontend: http://localhost:$FRONTEND_PORT" ;;
+      esac
+    done
+    echo "Logs:     data/logs/   Stop with: ./wildPhish stop"
+    ;;
+  stop)
+    for t in $(targets "$arg"); do stop_one "$t"; done
+    ;;
+  restart)
+    for t in $(targets "$arg"); do stop_one "$t"; start_one "$t"; done
+    ;;
+  status)
+    for t in backend frontend; do
+      if is_running "$t"; then state="running (pid $(pid_of "$t"))"; else state="stopped"; fi
+      echo "$t: $state"
+    done
+    backend_up   && echo "api health: ok"      || echo "api health: unreachable"
+    frontend_up  && echo "ui reachable: ok"   || echo "ui reachable: unreachable"
+    ;;
+  -h|--help|help) usage 0 ;;
+  *) usage 1 ;;
+esac

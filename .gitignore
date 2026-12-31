@@ -6,6 +6,8 @@
 # Runtime data — processed CSVs ARE committed so charts render on fresh clones;
 # uploads and the sqlite db stay local
 data/uploads/
+data/logs/
+.pids/
 data/*.db
 data/*.sqlite3
 

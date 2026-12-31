@@ -63,6 +63,9 @@ as the work it describes.
   - Frontend summary chips show `seed data` vs `uploaded` vs `processed`
 - **2026-12-30** — Repo pushed to GitHub (SSH auth as alon-asma-tko)
 
+- **2026-12-31** — Fixed stale favicon: removed default Vite `favicon.svg` (was still linked first in `index.html`); `:8000` serves `frontend/dist`, so run `npm run build` after frontend changes for the backend-served UI to pick them up; `wildPhish start <target>` now prints only that target's URL
+- **2026-12-31** — `./wildPhish` launcher: `start|stop|restart|status [backend|frontend|all]`; runs services in background (logs `data/logs/`, pids `.pids/`, both gitignored); `scripts/dev.sh` remains for foreground auto-reload dev
+- **2026-12-31** — Start scripts in `scripts/`: `dev.sh` (backend+frontend), `start-backend.sh` (uvicorn --reload :8000), `start-frontend.sh` (vite :5173); auto-create venv/node_modules on first run
 - **2026-12-31** — Favicon: copied `favicon_io` assets into `frontend/public/` (ico/16/32px + apple-touch-icon) and wired `<link>` tags in `index.html`; 512px PNG committed at `docs/favicon-512.png` and embedded in README header
 
 - **2026-12-30** — Initial build complete and verified:
