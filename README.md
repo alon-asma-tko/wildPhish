@@ -1,5 +1,7 @@
 # wildPhish
 
+<img src="docs/favicon-512.png" alt="wildPhish logo" width="96" height="96" />
+
 **Anatomy of a Malicious URL — Comparative Analysis of Phishing and Malware Links**
 
 > ⚠️ **Warning — DO NOT click any links in the datasets.** They are malicious and could compromise your device. The app only ever *parses* URLs; it never visits them.

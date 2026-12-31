@@ -63,6 +63,8 @@ as the work it describes.
   - Frontend summary chips show `seed data` vs `uploaded` vs `processed`
 - **2026-12-30** — Repo pushed to GitHub (SSH auth as alon-asma-tko)
 
+- **2026-12-31** — Favicon: copied `favicon_io` assets into `frontend/public/` (ico/16/32px + apple-touch-icon) and wired `<link>` tags in `index.html`; 512px PNG committed at `docs/favicon-512.png` and embedded in README header
+
 - **2026-12-30** — Initial build complete and verified:
   - Repo scaffolded: `backend/` (FastAPI), `frontend/` (React+TS), `docs/`, Docker files
   - Pipeline ported: `urls → lexical → dns → geo → whois → combine`
